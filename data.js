@@ -1,0 +1,1077 @@
+// ====== EDIT THIS FILE: it is the only place you need to change content ======
+const SITE = {
+  name: "Pragna Nalla",
+  role: "MFE applicant · Quantitative finance",
+  highlights: [["5","research stages, from Markowitz to a volatility-targeted ensemble"],["14","global assets studied"],["1,028","held-out test days, frozen pre-test weights"],["49","automated Python tests, plus 600k fuzzed order-book operations"]],
+  tagline: "Portfolio construction, derivatives pricing and rigorous backtesting, a portfolio for my MFE application.",
+  cv: "pragna_resume.pdf",   // put your CV in the repo root and set e.g. cv: "cv.pdf" to show a CV button and footer link
+  links: [
+    ["GitHub", "https://github.com/pragna5236"],
+    ["LinkedIn", "https://linkedin.com/in/pragna-nalla-110561225"],
+    ["Email", "mailto:pragnamadhu2002@gmail.com"]
+  ]
+};
+
+const CATEGORIES = ["Portfolio Optimisation", "Covariance Estimation", "Strategy Ensembles", "Backtesting & Validation", "Risk Management", "Derivatives Pricing", "Systems & Engineering"];
+
+// Text is free to edit. Numbers on the research and pricing pages were generated from the result files in the repo.
+const PROJECTS = [
+ {
+  "id": "markowitz-baseline",
+  "category": "Portfolio Optimisation",
+  "title": "1. Markowitz Baseline",
+  "summary": "Efficient frontier and rolling minimum-variance weights across 15 global equity, gold, bond and volatility series. The first pass, and the one that made me question covariance quality and backtest validity.",
+  "tags": [
+   "Python",
+   "pandas",
+   "SciPy",
+   "Markowitz"
+  ],
+  "repo": "https://github.com/pragna5236/mfe-portfolio-research/blob/main/01_markowitz_baseline.ipynb",
+  "details": [
+   "Downloaded 15 equity-index, gold, bond and volatility series from Yahoo Finance (2007-01-01 to 2025-12-31 requested), keeping only dates with complete data.",
+   "Built an efficient frontier and solved long-only, per-asset-capped minimum-volatility allocations with SLSQP.",
+   "Applied rolling weights (240-day lookback, monthly rebalance) and compared against the S&P 500; estimated STI's beta to the S&P 500 at 0.33 as a regression exercise."
+  ],
+  "caveat": "The frontier code mixes annualised returns with a covariance that is not annualised on the same basis, and the notebook's claim that the MVP beat the S&P 500 has no date-aligned table behind it. I treat this stage as exploratory; stage 2 tests the idea properly.",
+  "links": [
+   [
+    "Notebook 01: Markowitz baseline",
+    "https://github.com/pragna5236/mfe-portfolio-research/blob/main/01_markowitz_baseline.ipynb"
+   ],
+   [
+    "functions.py (helpers)",
+    "https://github.com/pragna5236/mfe-portfolio-research/blob/main/functions.py"
+   ],
+   [
+    "quant_risk/ (support package)",
+    "https://github.com/pragna5236/mfe-portfolio-research/tree/main/quant_risk/"
+   ]
+  ],
+  "stats": [
+   [
+    "15",
+    "assets in the universe"
+   ],
+   [
+    "240 days",
+    "rolling lookback"
+   ],
+   [
+    "Monthly",
+    "rebalancing"
+   ]
+  ],
+  "story": {
+   "problem": "Can a minimum-variance mix of global indices, gold and bonds match the S&P 500 with less risk?",
+   "method": "Efficient frontier plus rolling long-only minimum-variance weights (SLSQP, 240-day lookback, monthly rebalance).",
+   "result": "A working optimiser and the questions that drove stages 2 to 5. No validated performance claim is made at this stage.",
+   "limitation": "Frontier units were inconsistent and the MVP-vs-S&P comparison was not date-aligned. stage1_plot_fixes.py has corrected plotting code.",
+   "next": "Re-plot the frontier with consistent annualisation and re-run the comparison on aligned dates."
+  }
+ },
+ {
+  "id": "shrinkage-walk-forward",
+  "category": "Covariance Estimation",
+  "title": "2. Covariance Shrinkage and Walk-Forward Test",
+  "summary": "Ledoit-Wolf vs sample covariance, then a chronological test of the minimum-variance portfolio. It had lower volatility but a negative CAGR against the S&P 500 in 2022 to 2026.",
+  "tags": [
+   "Python",
+   "pandas",
+   "SciPy",
+   "scikit-learn",
+   "Ledoit-Wolf"
+  ],
+  "thumb": "assets/research/covariance_diagnostic.png",
+  "repo": "https://github.com/pragna5236/mfe-portfolio-research/blob/main/02_shrinkage_and_walk_forward.ipynb",
+  "details": [
+   "14 assets, 2015-01-05 to 2026-11-27 (3,097 daily prices); compared sample covariance with Ledoit-Wolf shrinkage.",
+   "Long-only rolling minimum-variance optimiser: 240-day lookback, 5-day rebalancing, 7% annual target return.",
+   "Split chronologically at 2021-12-31 and evaluated on the aligned test period, 2022-01-03 to 2026-11-27 (1,277 observations for both MVP and S&P 500).",
+   "Shrinkage cut the covariance condition number about 7x (18,408 to 2,641), but better conditioning did not rescue performance: the hypothesis that lower variance means a better portfolio was wrong."
+  ],
+  "tables": [
+   {
+    "title": "Aligned test-period results",
+    "head": [
+     "Metric",
+     "Rolling MVP",
+     "S&P 500"
+    ],
+    "rows": [
+     [
+      "CAGR",
+      "-4.14%",
+      "7.20%"
+     ],
+     [
+      "Annualised volatility",
+      "10.99%",
+      "17.07%"
+     ],
+     [
+      "Sharpe ratio",
+      "-0.511",
+      "0.375"
+     ],
+     [
+      "Sortino ratio",
+      "-0.425",
+      "0.374"
+     ],
+     [
+      "Maximum drawdown",
+      "-40.73%",
+      "-27.11%"
+     ],
+     [
+      "Win rate",
+      "55.05%",
+      "50.67%"
+     ]
+    ],
+    "note": "Lower volatility and a higher share of positive days, but negative CAGR and a deeper drawdown than the benchmark."
+   },
+   {
+    "title": "Covariance diagnostic (full sample)",
+    "head": [
+     "Diagnostic",
+     "Result"
+    ],
+    "rows": [
+     [
+      "Ledoit-Wolf shrinkage intensity",
+      "0.0038"
+     ],
+     [
+      "Condition number, sample",
+      "18,407.6"
+     ],
+     [
+      "Condition number, Ledoit-Wolf",
+      "2,641.4"
+     ],
+     [
+      "Rolling shrinkage, mean / min / max",
+      "0.0383 / 0.0134 / 0.1260"
+     ]
+    ]
+   }
+  ],
+  "images": [
+   {
+    "src": "assets/research/backtest_results.png",
+    "caption": "Full-sample view with the 2021-12-31 train/test split (dashed). Conclusions use only the aligned test-period metrics above."
+   },
+   {
+    "src": "assets/research/covariance_diagnostic.png",
+    "caption": "Eigenvalues and correlation heatmaps, sample vs Ledoit-Wolf. Shrinkage mostly lifts the smallest eigenvalues."
+   },
+   {
+    "src": "assets/research/shrinkage_over_time.png",
+    "caption": "Rolling Ledoit-Wolf shrinkage intensity; estimation noise is not constant over time."
+   }
+  ],
+  "links": [
+   [
+    "Notebook 02: shrinkage and walk-forward",
+    "https://github.com/pragna5236/mfe-portfolio-research/blob/main/02_shrinkage_and_walk_forward.ipynb"
+   ]
+  ],
+  "stats": [
+   [
+    "7x",
+    "lower condition number"
+   ],
+   [
+    "-4.14%",
+    "MVP test CAGR"
+   ],
+   [
+    "7.20%",
+    "S&P 500 test CAGR"
+   ]
+  ],
+  "story": {
+   "problem": "Is the sample covariance too noisy, and does a better-conditioned matrix give a better portfolio?",
+   "method": "Ledoit-Wolf shrinkage against the sample estimate, a chronological split at 2021-12-31 and an aligned test period.",
+   "result": "Conditioning improved about 7x, but test CAGR was -4.14% for the MVP against 7.20% for the S&P 500 (Sharpe -0.51 vs 0.38).",
+   "limitation": "One test window, and I did not isolate why the MVP drew down by 40.73%.",
+   "next": "Add regime analysis and repeat on an investable ETF universe."
+  }
+ },
+ {
+  "id": "multi-strategy-ensemble",
+  "category": "Strategy Ensembles",
+  "title": "3. Multi-Strategy Ensemble",
+  "summary": "Eight allocation methods blended into a rolling ensemble. Investigating the result showed the validation design leaked future information, so I report its metrics as exploratory only.",
+  "tags": [
+   "Python",
+   "pandas",
+   "SciPy",
+   "Black-Litterman",
+   "Risk parity"
+  ],
+  "thumb": "assets/research/rolling_ensemble_cumulative_returns.png",
+  "repo": "https://github.com/pragna5236/mfe-portfolio-research/blob/main/03_multi_strategy_ensemble.ipynb",
+  "details": [
+   "Compared equal weight, sample and Ledoit-Wolf minimum variance, inverse volatility, risk parity, mean-variance, Black-Litterman and momentum on the 14-asset universe.",
+   "Optimised ensemble meta-weights on 63-day validation folds, then ran a rolling backtest: 240-day lookback, 21-day rebalance, nominal 50% weight cap, 0.1% transaction cost.",
+   "Momentum showed a 117% annual return in the static table, but with 123% volatility and a -78% drawdown, and its largest holding was the VIX index, which is not directly investable. That is a good example of why return alone is not enough."
+  ],
+  "tables": [
+   {
+    "title": "Rolling ensemble output (saved run)",
+    "head": [
+     "Metric",
+     "Result"
+    ],
+    "rows": [
+     [
+      "Annual return",
+      "4.63%"
+     ],
+     [
+      "Annualised volatility",
+      "6.73%"
+     ],
+     [
+      "Sharpe (no risk-free rate)",
+      "0.673"
+     ],
+     [
+      "Maximum drawdown",
+      "-18.54%"
+     ],
+     [
+      "Total turnover",
+      "21.83"
+     ]
+    ]
+   },
+   {
+    "title": "Ensemble meta-weights",
+    "head": [
+     "Component",
+     "Weight"
+    ],
+    "rows": [
+     [
+      "Equal weight",
+      "5.25%"
+     ],
+     [
+      "Min-variance (sample)",
+      "22.89%"
+     ],
+     [
+      "Min-variance (Ledoit-Wolf)",
+      "17.54%"
+     ],
+     [
+      "Inverse volatility",
+      "9.10%"
+     ],
+     [
+      "Risk parity",
+      "6.70%"
+     ],
+     [
+      "Mean-variance",
+      "17.29%"
+     ],
+     [
+      "Black-Litterman",
+      "8.80%"
+     ],
+     [
+      "Momentum",
+      "12.43%"
+     ]
+    ]
+   }
+  ],
+  "images": [
+   {
+    "src": "assets/research/rolling_ensemble_cumulative_returns.png",
+    "caption": "Rolling ensemble, net of costs. Exploratory: not a strict out-of-sample result (see caveat)."
+   }
+  ],
+  "caveat": "Meta-weights were averaged across validation folds spanning the whole data period and then used to backtest that same period, so later data influenced earlier allocations. These metrics are not a strict out-of-sample estimate, and the 50% cap is applied by clipping then renormalising, so it is not guaranteed. Stage 4 fixes the validation problem.",
+  "links": [
+   [
+    "Notebook 03: multi-strategy ensemble",
+    "https://github.com/pragna5236/mfe-portfolio-research/blob/main/03_multi_strategy_ensemble.ipynb"
+   ]
+  ],
+  "stats": [
+   [
+    "8",
+    "strategies blended"
+   ],
+   [
+    "0.67",
+    "Sharpe (exploratory)"
+   ],
+   [
+    "-18.54%",
+    "max drawdown"
+   ]
+  ],
+  "story": {
+   "problem": "Can blending several allocation rules beat any single one?",
+   "method": "Eight strategies combined with meta-weights fitted on 63-day validation folds, then a rolling backtest with costs.",
+   "result": "A saved run returned 4.63% a year at 6.73% volatility (Sharpe 0.67, max drawdown -18.54%).",
+   "limitation": "Validation folds spanned the whole sample, so those metrics are not out-of-sample.",
+   "next": "Freeze the weights before the test period, which is what stage 4 does."
+  }
+ },
+ {
+  "id": "fair-walk-forward",
+  "category": "Backtesting & Validation",
+  "title": "4. Fair Walk-Forward Comparison",
+  "summary": "A held-out 2022 to 2026 test with ensemble weights frozen before the test, common dates and common costs. Ensemble Sharpe 1.01 vs 0.65 for the S&P 500, but CAGR 6.5% vs 10.9%.",
+  "tags": [
+   "Python",
+   "pandas",
+   "SciPy",
+   "Backtesting",
+   "yfinance"
+  ],
+  "thumb": "assets/research/fair_comparison_cumulative.png",
+  "repo": "https://github.com/pragna5236/mfe-portfolio-research/blob/main/04_fair_walk_forward_comparison.ipynb",
+  "details": [
+   "Calibrated ensemble meta-weights only on 19 validation folds (63 observations each) from 2016-02-22 to 2021-10-15, then froze them for the test.",
+   "Frozen weights: 40.46% sample-covariance minimum variance, 9.54% inverse volatility, 50.00% risk parity (capped at 50%); all other components zero.",
+   "Test period: the same 1,028 observations (2022-01-04 to 2026-11-27) for every strategy and the benchmark. Allocations use only the preceding 240 observations, rebalance every 21, and a hard 50% max weight.",
+   "Dropped the VIX index as non-investable and applied one 0.1% transaction-cost convention to every strategy and the benchmark.",
+   "Result: the S&P 500 had the highest CAGR. The ensemble had lower volatility and drawdown and a higher Sharpe. The numbers show trade-offs, not a universally better strategy."
+  ],
+  "tables": [
+   {
+    "title": "Test-period results (net of costs, 1,028 observations)",
+    "head": [
+     "Strategy",
+     "CAGR",
+     "Volatility",
+     "Sharpe (rf=0)",
+     "Max drawdown",
+     "Turnover"
+    ],
+    "rows": [
+     [
+      "Equal weight",
+      "8.53%",
+      "11.16%",
+      "0.790",
+      "-19.07%",
+      "1.000"
+     ],
+     [
+      "Min-variance (sample cov.)",
+      "5.06%",
+      "4.98%",
+      "1.015",
+      "-11.03%",
+      "4.689"
+     ],
+     [
+      "Min-variance (Ledoit-Wolf)",
+      "5.50%",
+      "5.02%",
+      "1.091",
+      "-11.00%",
+      "4.227"
+     ],
+     [
+      "Inverse volatility",
+      "8.16%",
+      "8.58%",
+      "0.958",
+      "-15.74%",
+      "2.268"
+     ],
+     [
+      "Risk parity",
+      "7.29%",
+      "7.57%",
+      "0.967",
+      "-14.87%",
+      "2.785"
+     ],
+     [
+      "Mean-variance",
+      "12.15%",
+      "12.47%",
+      "0.983",
+      "-18.52%",
+      "23.093"
+     ],
+     [
+      "Black-Litterman-inspired",
+      "9.96%",
+      "12.02%",
+      "0.850",
+      "-21.29%",
+      "23.036"
+     ],
+     [
+      "Momentum",
+      "7.41%",
+      "17.54%",
+      "0.495",
+      "-26.99%",
+      "23.795"
+     ],
+     [
+      "Pre-test calibrated ensemble",
+      "6.49%",
+      "6.44%",
+      "1.008",
+      "-13.38%",
+      "3.389"
+     ],
+     [
+      "S&P 500 buy-and-hold",
+      "10.91%",
+      "18.51%",
+      "0.652",
+      "-25.38%",
+      "1.000"
+     ]
+    ]
+   }
+  ],
+  "images": [
+   {
+    "src": "assets/research/fair_comparison_cumulative.png",
+    "caption": "Cumulative net returns on the common test dates, generated from fair_comparison_daily_returns.csv."
+   }
+  ],
+  "caveat": "Historical backtest on adjusted closes, not live performance. Several inputs are indices rather than tradable funds, and costs are a flat percentage of turnover with no spread, impact, tax or financing model.",
+  "links": [
+   [
+    "Notebook 04: fair comparison",
+    "https://github.com/pragna5236/mfe-portfolio-research/blob/main/04_fair_walk_forward_comparison.ipynb"
+   ],
+   [
+    "fair_walk_forward_backtest.py",
+    "https://github.com/pragna5236/mfe-portfolio-research/blob/main/fair_walk_forward_backtest.py"
+   ],
+   [
+    "Metrics CSV",
+    "https://github.com/pragna5236/mfe-portfolio-research/blob/main/fair_comparison_metrics.csv"
+   ],
+   [
+    "Daily returns CSV",
+    "https://github.com/pragna5236/mfe-portfolio-research/blob/main/fair_comparison_daily_returns.csv"
+   ],
+   [
+    "Frozen pre-test ensemble weights",
+    "https://github.com/pragna5236/mfe-portfolio-research/blob/main/pretest_ensemble_weights.csv"
+   ]
+  ],
+  "stats": [
+   [
+    "1.01 vs 0.65",
+    "Sharpe: ensemble vs S&P 500"
+   ],
+   [
+    "6.5% vs 10.9%",
+    "CAGR"
+   ],
+   [
+    "-13.4% vs -25.4%",
+    "max drawdown"
+   ]
+  ],
+  "story": {
+   "problem": "Is the ensemble better than the benchmark when the test is fair?",
+   "method": "Meta-weights calibrated only before 2022, then identical dates, costs and rebalance rules for every strategy over 1,028 test days.",
+   "result": "Sharpe 1.01 vs 0.65 and max drawdown -13.38% vs -25.38%, but CAGR 6.49% vs 10.91%: a risk trade-off, not a win.",
+   "limitation": "Several inputs are indices rather than tradable funds, costs are a flat percentage, and there is a single holdout.",
+   "next": "Move to an investable ETF universe and pre-declare sensitivity tests on development data."
+  },
+  "interactive": {
+   "csv": "assets/research/fair_comparison_daily_returns.csv",
+   "title": "Cumulative net returns by strategy",
+   "note": "Net of costs, 1,028 test days.",
+   "series": [
+    {
+     "key": "Ensemble",
+     "label": "Ensemble",
+     "on": true
+    },
+    {
+     "key": "S&P500",
+     "label": "S&P 500",
+     "on": true
+    },
+    {
+     "key": "MinVarLedoitWolf",
+     "label": "Min-variance (Ledoit-Wolf)",
+     "on": true
+    },
+    {
+     "key": "EqualWeight",
+     "label": "Equal weight",
+     "on": false
+    },
+    {
+     "key": "MinVarSample",
+     "label": "Min-variance (sample)",
+     "on": false
+    },
+    {
+     "key": "InvVol",
+     "label": "Inverse volatility",
+     "on": false
+    },
+    {
+     "key": "RiskParity",
+     "label": "Risk parity",
+     "on": false
+    },
+    {
+     "key": "MeanVariance",
+     "label": "Mean-variance",
+     "on": false
+    },
+    {
+     "key": "BlackLitterman",
+     "label": "Black-Litterman",
+     "on": false
+    },
+    {
+     "key": "Momentum",
+     "label": "Momentum",
+     "on": false
+    }
+   ]
+  }
+ },
+ {
+  "id": "volatility-targeting",
+  "category": "Risk Management",
+  "title": "5. Volatility-Targeted Ensemble",
+  "summary": "Does a pre-set 10% volatility budget improve the ensemble? It raised volatility but cut CAGR and Sharpe after financing and costs: scaling risk is not the same as creating alpha.",
+  "tags": [
+   "Python",
+   "pandas",
+   "SciPy",
+   "Leverage",
+   "Risk targeting"
+  ],
+  "thumb": "assets/research/volatility_targeting_overlay.png",
+  "repo": "https://github.com/pragna5236/mfe-portfolio-research/blob/main/05_volatility_targeting.ipynb",
+  "details": [
+   "Same held-out period and frozen pre-test weights as stage 4; target, lookback and leverage were fixed in advance.",
+   "Exposure is set every 21 observations from the prior 60 daily ensemble returns, so a day's return never sets its own exposure. Gross exposure is capped at 1.5x.",
+   "Charged a 5% annual borrowing rate above 1x, the 0.1% cost on exposure changes, and assumed idle cash earns 0%.",
+   "The overlay averaged 1.42x exposure and sat at the 1.5x cap on 63.2% of test days, so it behaved more like constant leverage than a dynamic target."
+  ],
+  "tables": [
+   {
+    "title": "Volatility targeting vs fixed ensemble (1,028 observations)",
+    "head": [
+     "Strategy",
+     "CAGR",
+     "Volatility",
+     "Sharpe (rf=0)",
+     "Max drawdown"
+    ],
+    "rows": [
+     [
+      "Fixed ensemble",
+      "6.49%",
+      "6.44%",
+      "1.008",
+      "-13.38%"
+     ],
+     [
+      "Volatility-targeted ensemble",
+      "6.03%",
+      "9.33%",
+      "0.675",
+      "-19.91%"
+     ],
+     [
+      "S&P 500 buy-and-hold",
+      "10.91%",
+      "18.51%",
+      "0.652",
+      "-25.38%"
+     ]
+    ]
+   }
+  ],
+  "images": [
+   {
+    "src": "assets/research/volatility_targeting_overlay.png",
+    "caption": "Growth of 1 on the test dates (top) and daily exposure to the fixed ensemble (bottom)."
+   }
+  ],
+  "caveat": "The 2022-onward holdout should not be reused to tune the target, leverage or lookback. A better next step is to define an investable ETF universe and pre-declare sensitivity tests on development data before using a new untouched test period.",
+  "links": [
+   [
+    "Notebook 05: volatility targeting",
+    "https://github.com/pragna5236/mfe-portfolio-research/blob/main/05_volatility_targeting.ipynb"
+   ],
+   [
+    "volatility_targeting_backtest.py",
+    "https://github.com/pragna5236/mfe-portfolio-research/blob/main/volatility_targeting_backtest.py"
+   ],
+   [
+    "Metrics CSV",
+    "https://github.com/pragna5236/mfe-portfolio-research/blob/main/volatility_targeting_metrics.csv"
+   ],
+   [
+    "Exposure CSV",
+    "https://github.com/pragna5236/mfe-portfolio-research/blob/main/volatility_targeting_exposure.csv"
+   ]
+  ],
+  "stats": [
+   [
+    "1.42x",
+    "average exposure"
+   ],
+   [
+    "63.2%",
+    "days at the 1.5x cap"
+   ],
+   [
+    "0.67 vs 1.01",
+    "Sharpe: targeted vs fixed"
+   ]
+  ],
+  "story": {
+   "problem": "Does a pre-set 10% volatility budget improve the fair ensemble?",
+   "method": "Exposure from the prior 60 days, capped at 1.5x, with 5% borrowing and 0.1% turnover costs, all fixed in advance.",
+   "result": "Volatility rose to 9.33% from 6.44%, while CAGR fell to 6.03% from 6.49% and Sharpe to 0.67 from 1.01.",
+   "limitation": "The overlay sat at the 1.5x cap on 63.2% of days, and the holdout has now been used twice.",
+   "next": "Tune target and lookback on development data only, then test once on a new untouched period."
+  },
+  "interactive": {
+   "csv": "assets/research/volatility_targeting_daily_returns.csv",
+   "title": "Fixed vs volatility-targeted ensemble",
+   "note": "Net of costs, financing and turnover.",
+   "series": [
+    {
+     "key": "S&P500",
+     "label": "S&P 500",
+     "on": true
+    },
+    {
+     "key": "Ensemble",
+     "label": "Fixed ensemble",
+     "on": true
+    },
+    {
+     "key": "VolTargetedEnsemble",
+     "label": "Volatility-targeted ensemble",
+     "on": true
+    }
+   ]
+  }
+ },
+ {
+  "id": "derivatives-pricing",
+  "category": "Derivatives Pricing",
+  "title": "Option Pricing Engine: Closed Form, Trees and Monte Carlo",
+  "summary": "Black-Scholes, binomial trees and Monte Carlo agree within sampling error, and variance reduction cuts Monte Carlo variance by 28x for a European call and 1,318x for an Asian option.",
+  "tags": [
+   "Python",
+   "NumPy",
+   "SciPy",
+   "Monte Carlo"
+  ],
+  "thumb": "assets/pricing/convergence.png",
+  "repo": "https://github.com/pragna5236/option-pricing-engine",
+  "interactive": {
+   "type": "bs"
+  },
+  "stats": [
+   [
+    "28x",
+    "variance cut, European call"
+   ],
+   [
+    "1,318x",
+    "variance cut, Asian option"
+   ],
+   [
+    "16",
+    "unit tests"
+   ]
+  ],
+  "story": {
+   "problem": "Do closed-form, lattice and simulation methods agree, and how much does variance reduction help?",
+   "method": "Black-Scholes with Greeks and implied volatility, CRR binomial trees (European and American), Monte Carlo with antithetic and control variates, and an arithmetic Asian option controlled by its closed-form geometric counterpart.",
+   "result": "Tree error falls like 1/N (0.0200 at N=100, 0.0004 at N=5,000); analytic Greeks match finite differences to within 1e-6.",
+   "limitation": "Constant volatility and rates, so no volatility smile or stochastic volatility. Variance ratios measure statistical efficiency per draw, not run time.",
+   "next": "Add a local- or stochastic-volatility model (for example Heston) and calibrate it to an implied volatility surface."
+  },
+  "details": [
+   "Implemented Black-Scholes prices and Greeks, implied volatility by Brent's method, CRR binomial trees (European and American) and Monte Carlo pricers with antithetic and control variates.",
+   "Validated against closed forms and each other: put-call parity, a one-fixing geometric Asian reducing exactly to Black-Scholes, Greeks against central finite differences, and Monte Carlo within four standard errors of the exact price.",
+   "At-the-money call (S=K=100, T=1, r=5%, sigma=20%): Black-Scholes 10.4506; the American put is worth 6.09 against 5.57 for the European put (N=5,000).",
+   "Every number and figure on this page is produced by run_experiments.py (option-pricing-engine repository) with fixed seeds."
+  ],
+  "tables": [
+   {
+    "title": "Binomial tree convergence (at-the-money call)",
+    "head": [
+     "Steps N",
+     "CRR call",
+     "Absolute error",
+     "European put",
+     "American put"
+    ],
+    "rows": [
+     [
+      "10",
+      "10.2534",
+      "0.19717",
+      "5.3764",
+      "6.0043"
+     ],
+     [
+      "25",
+      "10.5210",
+      "0.07038",
+      "5.6439",
+      "6.1462"
+     ],
+     [
+      "50",
+      "10.4107",
+      "0.03989",
+      "5.5336",
+      "6.0737"
+     ],
+     [
+      "100",
+      "10.4306",
+      "0.01997",
+      "5.5536",
+      "6.0824"
+     ],
+     [
+      "250",
+      "10.4426",
+      "0.00799",
+      "5.5655",
+      "6.0872"
+     ],
+     [
+      "500",
+      "10.4466",
+      "0.00400",
+      "5.5695",
+      "6.0888"
+     ],
+     [
+      "1,000",
+      "10.4486",
+      "0.00200",
+      "5.5715",
+      "6.0896"
+     ],
+     [
+      "2,000",
+      "10.4496",
+      "0.00100",
+      "5.5725",
+      "6.0900"
+     ],
+     [
+      "5,000",
+      "10.4502",
+      "0.00040",
+      "5.5731",
+      "6.0902"
+     ]
+    ],
+    "note": "Exact Black-Scholes call: 10.4506."
+   },
+   {
+    "title": "Monte Carlo variance reduction (200,000 draws; Asian: 100,000 paths, 50 fixings)",
+    "head": [
+     "Product",
+     "Method",
+     "Price",
+     "Std error",
+     "Variance cut"
+    ],
+    "rows": [
+     [
+      "European call",
+      "Plain",
+      "10.4645",
+      "0.03294",
+      "1.0x"
+     ],
+     [
+      "European call",
+      "Antithetic",
+      "10.4512",
+      "0.02329",
+      "2.0x"
+     ],
+     [
+      "European call",
+      "Control variate",
+      "10.4597",
+      "0.01256",
+      "6.9x"
+     ],
+     [
+      "European call",
+      "Antithetic + control",
+      "10.4495",
+      "0.00619",
+      "28.3x"
+     ],
+     [
+      "Arithmetic Asian call",
+      "Plain",
+      "5.8505",
+      "0.02557",
+      "1.0x"
+     ],
+     [
+      "Arithmetic Asian call",
+      "Geometric control variate",
+      "5.8572",
+      "0.00070",
+      "1,318.2x"
+     ]
+    ]
+   },
+   {
+    "title": "Greeks: analytic vs finite difference",
+    "head": [
+     "Greek",
+     "Analytic",
+     "Finite difference"
+    ],
+    "rows": [
+     [
+      "delta",
+      "0.636831",
+      "0.636831"
+     ],
+     [
+      "gamma",
+      "0.018762",
+      "0.018762"
+     ],
+     [
+      "vega",
+      "37.524035",
+      "37.524034"
+     ],
+     [
+      "theta",
+      "-6.414028",
+      "-6.414028"
+     ],
+     [
+      "rho",
+      "53.232482",
+      "53.232481"
+     ]
+    ]
+   }
+  ],
+  "images": [
+   {
+    "src": "assets/pricing/convergence.png",
+    "caption": "Left: binomial error against Black-Scholes. Right: Monte Carlo standard error against draws, plain vs variance-reduced."
+   }
+  ],
+  "caveat": "The control-variate coefficient is estimated from the same sample, which adds a bias of order 1/n that is negligible here. Results use fixed random seeds for reproducibility, not to hide variability.",
+  "links": [
+   [
+    "pricing.py (library)",
+    "https://github.com/pragna5236/option-pricing-engine/blob/main/pricing.py"
+   ],
+   [
+    "run_experiments.py",
+    "https://github.com/pragna5236/option-pricing-engine/blob/main/run_experiments.py"
+   ],
+   [
+    "Unit tests",
+    "https://github.com/pragna5236/option-pricing-engine/blob/main/tests/test_pricing.py"
+   ],
+   [
+    "Results folder",
+    "https://github.com/pragna5236/option-pricing-engine/tree/main/results/"
+   ]
+  ]
+ },
+ {
+  "id": "limit-order-book",
+  "category": "Systems & Engineering",
+  "title": "Limit Order Book in C++",
+  "summary": "Two matching engines with limit, market, cancel and replace orders: a std::map book and a flat-array book, checked against each other by differential fuzzing and sanitizers, then benchmarked for throughput and tail latency.",
+  "tags": [
+   "C++17",
+   "Data structures",
+   "Benchmarking"
+  ],
+  "repo": "https://github.com/pragna5236/limit-order-book",
+  "details": [
+   "Price-time priority matching with limit, market (IOC), cancel and cancel/replace operations; reducing quantity at the same price keeps queue priority, anything else loses it.",
+   "Map book: std::map price levels, std::list FIFO queues and a hash index for O(1) cancel lookup. Flat book: one array slot per price tick with tracked best bid and ask.",
+   "Correctness: unit tests for both books, plus a differential fuzz test of 3 x 200,000 random operations in which both books must agree on every trade and every quote. Built with -Wall -Wextra -Wpedantic -Werror under AddressSanitizer and UBSan.",
+   "Benchmark: 1,000,000 mixed operations (55% limit, 15% market, 20% cancel, 10% replace) on a fixed random flow, measured in a throughput pass and a separate per-operation latency pass, repeated 5 times after a warm-up with the two books alternating. Medians and ranges are reported."
+  ],
+  "stats": [
+   [
+    "6.5M",
+    "ops/s, flat array median (map: 5.1M)"
+   ],
+   [
+    "2.2 µs",
+    "p99.9 latency, flat array"
+   ],
+   [
+    "600k",
+    "fuzzed operations, 0 mismatches"
+   ]
+  ],
+  "story": {
+   "problem": "How should a matching engine store resting orders to match, cancel and replace quickly while staying correct?",
+   "method": "Price-time priority with a sorted std::map of levels, and an alternative flat array indexed by price tick. Both are tested together on random order flow.",
+   "result": "The flat array's median throughput was higher (6.5M vs 5.1M ops/s, about 27% more), but the run-to-run ranges overlap (flat array 5.4 to 6.8M, map 4.9 to 5.6M), so treat the advantage as modest and machine-dependent. Both produced identical trades (379,647) on the same order flow.",
+   "limitation": "Single-threaded, bounded price range for the flat book, synthetic order flow near the mid, and no network or persistence layer.",
+   "next": "Pooled allocation instead of per-order list nodes, cache-friendlier level storage, and replaying real market data."
+  },
+  "tables": [
+   {
+    "title": "Benchmark (median of 5 runs, one sandbox machine; replace with your own run)",
+    "head": [
+     "Book",
+     "M ops/s (median)",
+     "Range",
+     "p50 (ns)",
+     "p99 (ns)",
+     "p99.9 (ns)"
+    ],
+    "rows": [
+     [
+      "std::map",
+      "5.13",
+      "4.89 to 5.57",
+      "166",
+      "855",
+      "2140"
+     ],
+     [
+      "flat array",
+      "6.53",
+      "5.39 to 6.79",
+      "135",
+      "820",
+      "2210"
+     ]
+    ],
+    "note": "Maximum latency is not reported: isolated outliers of about 20 ms appeared in single runs and are most likely operating-system scheduling noise on a shared machine, though I have not profiled them."
+   }
+  ],
+  "caveat": "Numbers come from one machine and a synthetic order flow, and single runs varied by 20% or more, which is why medians are shown. Run make bench on your own hardware before quoting them.",
+  "links": [
+   [
+    "order_book.hpp (map book)",
+    "https://github.com/pragna5236/limit-order-book/blob/main/order_book.hpp"
+   ],
+   [
+    "flat_order_book.hpp",
+    "https://github.com/pragna5236/limit-order-book/blob/main/flat_order_book.hpp"
+   ],
+   [
+    "tests.cpp (unit + fuzz)",
+    "https://github.com/pragna5236/limit-order-book/blob/main/tests.cpp"
+   ],
+   [
+    "bench.cpp",
+    "https://github.com/pragna5236/limit-order-book/blob/main/bench.cpp"
+   ],
+   [
+    "README",
+    "https://github.com/pragna5236/limit-order-book/blob/main/README.md"
+   ]
+  ]
+ }
+];
+
+// Live market widgets (TradingView). Change symbols freely: "Label", "EXCHANGE:TICKER".
+const MARKETS = {
+  chart: [["S&P 500","FOREXCOM:SPXUSD"],["Nasdaq 100","FOREXCOM:NSXUSD"],["Dow 30","FOREXCOM:DJI"],["Russell 2000","FOREXCOM:US2000"]],
+  ticker: [["S&P 500","FOREXCOM:SPXUSD"],["Nasdaq 100","FOREXCOM:NSXUSD"],["Dow 30","FOREXCOM:DJI"],["VIX","TVC:VIX"],
+           ["Apple","NASDAQ:AAPL"],["Microsoft","NASDAQ:MSFT"],["NVIDIA","NASDAQ:NVDA"],["JPMorgan","NYSE:JPM"],["Goldman Sachs","NYSE:GS"]]
+};
+
+// Live quotes (Finnhub free plan: US stocks and ETFs, 60 REST calls per minute, WebSocket for up to 50 symbols, personal use).
+// Get a free key at https://finnhub.io and paste it into apiKey. The key is visible to anyone who views the site and free keys are
+// rate-limited, so treat it as public. With no key the site falls back to the TradingView widgets.
+const LIVE = {
+  provider: "finnhub", apiKey: "dc694g9r01qodsd3mi8gdc694g9r01qodsd3mi90", pollSeconds: 20,
+  symbols: [["S&P 500 ETF", "SPY"], ["Nasdaq 100 ETF", "QQQ"], ["Dow ETF", "DIA"], ["Russell 2000 ETF", "IWM"], ["Apple", "AAPL"], ["Microsoft", "MSFT"], ["NVIDIA", "NVDA"], ["JPMorgan", "JPM"]]
+};
+
+const NOTES = [
+ {
+  "id": "linear-algebra",
+  "title": "Linear Algebra: Quick Tips",
+  "summary": "Eigenvalues, PSD covariance, Cholesky, SVD/PCA, least squares and conditioning for quant work.",
+  "file": "notes/linear-algebra.md"
+ },
+ {
+  "id": "probability",
+  "title": "Probability: Quick Tips",
+  "summary": "Bayes, expectation tricks, key distributions, limit theorems and classic interview results.",
+  "file": "notes/probability.md"
+ },
+ {
+  "id": "stochastic-processes",
+  "title": "Stochastic Processes: Quick Tips",
+  "summary": "Random walks, Markov chains, martingales, Poisson processes and mean reversion.",
+  "file": "notes/stochastic-processes.md"
+ },
+ {
+  "id": "stochastic-calculus",
+  "title": "Stochastic Calculus for Finance: Quick Review",
+  "summary": "Brownian motion, Itô calculus, SDEs, Girsanov and Black-Scholes in one page.",
+  "file": "notes/stochastic-calculus.md"
+ },
+ {
+  "id": "finance-quick-terms",
+  "title": "Finance Quick Terms",
+  "summary": "Glossary of returns, risk, portfolio, trading, derivatives, fixed income and backtesting terms.",
+  "file": "notes/finance-quick-terms.md"
+ }
+];
+
+// star: true highlights a book. Edit freely.
+const REFERENCES = [
+  { title: "A Practical Guide to Quantitative Finance Interviews (the Green Book)", author: "Xinfeng Zhou", star: true,
+    note: "Probability, brainteasers, stochastic calculus, derivatives and coding questions for quant interviews." },
+  { title: "Stochastic Calculus for Finance II: Continuous-Time Models", author: "Steven Shreve", note: "Rigorous treatment of Itô calculus and Black-Scholes." },
+  { title: "Options, Futures, and Other Derivatives", author: "John Hull", note: "Standard derivatives reference." },
+  { title: "Stochastic Differential Equations", author: "Bernt Oksendal", note: "SDE theory and applications." },
+  { title: "Monte Carlo Methods in Financial Engineering", author: "Paul Glasserman", note: "Simulation, variance reduction and Greeks." },
+  { title: "The Elements of Statistical Learning", author: "Hastie, Tibshirani, Friedman", note: "Statistical learning theory and methods." }
+];
+
+// Replace names, institutions, years and topics with your own transcript.
+const COURSES = [
+  { area: "Machine Learning", items: [
+    { name: "Machine Learning", inst: "NIT Warangal", year: "2023" },
+    { name: "Data Science", inst: "NIT Warangal", year: "2023"} ] },
+  { area: "Mathematics", items: [
+    { name: "Linear Algebra", inst: "NIT Warangal", year: "2021" },
+    { name: "Probability Theory", inst: "NIT Warangal", year: "2021"},
+    { name: "Discrete Mathematics", inst: "NIT Warangal", year: "2022" } ] }
+];

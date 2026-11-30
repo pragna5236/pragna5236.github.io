@@ -1,0 +1,5 @@
+# optional: tests for the website
+pytest>=8.0
+playwright>=1.45   # optional; enables the headless-browser tests (then: playwright install chromium)
+matplotlib>=3.8     # only for scripts/make_og.py
+pandas>=2.1
