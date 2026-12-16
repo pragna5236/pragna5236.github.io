@@ -47,7 +47,7 @@ function initMarkets() {
 // ---- home ----
 if (PAGE === 'home') {
   const cv = SITE.cv ? ['CV', SITE.cv] : null;
-  $('#hero').innerHTML = `<p class="eyebrow">${esc(SITE.role)}</p><h1>${esc(SITE.name)}</h1><p class="sub">${esc(SITE.tagline)}</p>
+  $('#hero').innerHTML = `${SITE.role ? `<p class="eyebrow">${esc(SITE.role)}</p>` : ''}<h1>${esc(SITE.name)}</h1>${SITE.tagline ? `<p class="sub">${esc(SITE.tagline)}</p>` : ''}
     <div class="cta"><a class="btn primary" href="#projects">View projects</a><a class="btn" href="notes.html">Read my notes</a>${cv ? `<a class="btn" href="${cv[1]}">CV</a>` : ''}</div>
     <div class="stats">${SITE.highlights.map(h => `<div class="stat"><b>${esc(h[0])}</b><span>${esc(h[1])}</span></div>`).join('')}</div>`;
   const dev = ['', 'localhost', '127.0.0.1'].includes(location.hostname);

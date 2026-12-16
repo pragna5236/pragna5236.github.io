@@ -1,9 +1,9 @@
 // ====== EDIT THIS FILE: it is the only place you need to change content ======
 const SITE = {
   name: "Pragna Nalla",
-  role: "MFE applicant · Quantitative finance",
+  role: "",
   highlights: [["5","research stages, from Markowitz to a volatility-targeted ensemble"],["14","global assets studied"],["1,028","held-out test days, frozen pre-test weights"],["49","automated Python tests, plus 600k fuzzed order-book operations"]],
-  tagline: "Portfolio construction, derivatives pricing and rigorous backtesting, a portfolio for my MFE application.",
+  tagline: "",
   cv: "pragna_resume.pdf",   // put your CV in the repo root and set e.g. cv: "cv.pdf" to show a CV button and footer link
   links: [
     ["GitHub", "https://github.com/pragna5236"],
@@ -217,11 +217,11 @@ const PROJECTS = [
   "details": [
    "Compared equal weight, sample and Ledoit-Wolf minimum variance, inverse volatility, risk parity, mean-variance, Black-Litterman and momentum on the 14-asset universe.",
    "Optimised ensemble meta-weights on 63-day validation folds, then ran a rolling backtest: 240-day lookback, 21-day rebalance, nominal 50% weight cap, 0.1% transaction cost.",
-   "Momentum showed a 117% annual return in the static table, but with 123% volatility and a -78% drawdown, and its largest holding was the VIX index, which is not directly investable. That is a good example of why return alone is not enough."
+   "In the in-sample static table, momentum had 125% volatility and a -78% drawdown, and its largest holding was the VIX index, which is not directly investable. That is a good example of why the inputs matter."
   ],
   "tables": [
    {
-    "title": "Rolling ensemble output (saved run)",
+    "title": "Rolling ensemble output (rerun December 2026)",
     "head": [
      "Metric",
      "Result"
@@ -229,25 +229,26 @@ const PROJECTS = [
     "rows": [
      [
       "Annual return",
-      "4.63%"
+      "2.70%"
      ],
      [
       "Annualised volatility",
-      "6.73%"
+      "5.39%"
      ],
      [
-      "Sharpe (no risk-free rate)",
-      "0.673"
+      "Sharpe (mean log return / volatility, no risk-free rate)",
+      "0.495"
      ],
      [
       "Maximum drawdown",
-      "-18.54%"
+      "-16.45%"
      ],
      [
       "Total turnover",
-      "21.83"
+      "17.93"
      ]
-    ]
+    ],
+    "note": "Rerun on 12 December 2026 with the corrected optimisers, drawdown as a percentage of the peak, and data ending 2026-11-27. The first 240 days hold no position and count as zero-return days."
    },
    {
     "title": "Ensemble meta-weights",
@@ -258,35 +259,35 @@ const PROJECTS = [
     "rows": [
      [
       "Equal weight",
-      "5.25%"
+      "4.62%"
      ],
      [
       "Min-variance (sample)",
-      "22.89%"
+      "44.40%"
      ],
      [
       "Min-variance (Ledoit-Wolf)",
-      "17.54%"
+      "13.34%"
      ],
      [
       "Inverse volatility",
-      "9.10%"
+      "8.59%"
      ],
      [
       "Risk parity",
-      "6.70%"
+      "1.97%"
      ],
      [
       "Mean-variance",
-      "17.29%"
+      "8.77%"
      ],
      [
       "Black-Litterman",
-      "8.80%"
+      "8.48%"
      ],
      [
       "Momentum",
-      "12.43%"
+      "9.82%"
      ]
     ]
    }
@@ -310,18 +311,18 @@ const PROJECTS = [
     "strategies blended"
    ],
    [
-    "0.67",
+    "0.50",
     "Sharpe (exploratory)"
    ],
    [
-    "-18.54%",
+    "-16.45%",
     "max drawdown"
    ]
   ],
   "story": {
    "problem": "Can blending several allocation rules beat any single one?",
    "method": "Eight strategies combined with meta-weights fitted on 63-day validation folds, then a rolling backtest with costs.",
-   "result": "A saved run returned 4.63% a year at 6.73% volatility (Sharpe 0.67, max drawdown -18.54%).",
+   "result": "The rerun returned 2.70% a year at 5.39% volatility (Sharpe 0.50, max drawdown -16.45%).",
    "limitation": "Validation folds spanned the whole sample, so those metrics are not out-of-sample.",
    "next": "Freeze the weights before the test period, which is what stage 4 does."
   }
@@ -330,7 +331,7 @@ const PROJECTS = [
   "id": "fair-walk-forward",
   "category": "Backtesting & Validation",
   "title": "4. Fair Walk-Forward Comparison",
-  "summary": "A held-out 2022 to 2026 test with ensemble weights frozen before the test, common dates and common costs. Ensemble Sharpe 1.01 vs 0.65 for the S&P 500, but CAGR 6.5% vs 10.9%.",
+  "summary": "A held-out 2022 to 2026 test with ensemble weights frozen before the test, common dates and common costs. Ensemble Sharpe 0.92 vs 0.59 for the S&P 500, but CAGR 5.4% vs 9.0%.",
   "tags": [
    "Python",
    "pandas",
@@ -345,7 +346,7 @@ const PROJECTS = [
    "Frozen weights: 40.46% sample-covariance minimum variance, 9.54% inverse volatility, 50.00% risk parity (capped at 50%); all other components zero.",
    "Test period: the same 1,028 observations (2022-01-04 to 2026-11-27) for every strategy and the benchmark. Allocations use only the preceding 240 observations, rebalance every 21, and a hard 50% max weight.",
    "Dropped the VIX index as non-investable and applied one 0.1% transaction-cost convention to every strategy and the benchmark.",
-   "Result: the S&P 500 had the highest CAGR. The ensemble had lower volatility and drawdown and a higher Sharpe. The numbers show trade-offs, not a universally better strategy."
+   "Result: mean-variance had the highest CAGR, followed by the S&P 500, with about five times the turnover of minimum variance. The ensemble had lower volatility and drawdown than the S&P 500 and a higher Sharpe. The numbers show trade-offs, not a universally better strategy."
   ],
   "tables": [
    {
@@ -361,85 +362,86 @@ const PROJECTS = [
     "rows": [
      [
       "Equal weight",
-      "8.53%",
-      "11.16%",
-      "0.790",
+      "7.04%",
+      "10.17%",
+      "0.720",
       "-19.07%",
       "1.000"
      ],
      [
       "Min-variance (sample cov.)",
-      "5.06%",
-      "4.98%",
-      "1.015",
+      "4.19%",
+      "4.54%",
+      "0.926",
       "-11.03%",
       "4.689"
      ],
      [
       "Min-variance (Ledoit-Wolf)",
-      "5.50%",
-      "5.02%",
-      "1.091",
+      "4.55%",
+      "4.58%",
+      "0.995",
       "-11.00%",
       "4.227"
      ],
      [
       "Inverse volatility",
-      "8.16%",
-      "8.58%",
-      "0.958",
+      "6.74%",
+      "7.82%",
+      "0.874",
       "-15.74%",
       "2.268"
      ],
      [
       "Risk parity",
-      "7.29%",
-      "7.57%",
-      "0.967",
+      "6.02%",
+      "6.90%",
+      "0.882",
       "-14.87%",
       "2.785"
      ],
      [
       "Mean-variance",
-      "12.15%",
-      "12.47%",
-      "0.983",
+      "10.00%",
+      "11.37%",
+      "0.896",
       "-18.52%",
       "23.093"
      ],
      [
       "Black-Litterman-inspired",
-      "9.96%",
-      "12.02%",
-      "0.850",
+      "8.22%",
+      "10.96%",
+      "0.775",
       "-21.29%",
       "23.036"
      ],
      [
       "Momentum",
-      "7.41%",
-      "17.54%",
-      "0.495",
+      "6.12%",
+      "16.00%",
+      "0.452",
       "-26.99%",
       "23.795"
      ],
      [
       "Pre-test calibrated ensemble",
-      "6.49%",
-      "6.44%",
-      "1.008",
+      "5.36%",
+      "5.88%",
+      "0.919",
       "-13.38%",
       "3.389"
      ],
      [
       "S&P 500 buy-and-hold",
-      "10.91%",
-      "18.51%",
-      "0.652",
+      "8.99%",
+      "16.88%",
+      "0.594",
       "-25.38%",
       "1.000"
      ]
-    ]
+    ],
+    "note": "Corrected December 2026: CAGR is now measured on calendar time, and volatility and Sharpe are annualised with the measured 209.5 observations a year (the complete-case panel has about 210, not 252). Weights, daily returns, drawdowns and turnover are unchanged."
    }
   ],
   "images": [
@@ -473,11 +475,11 @@ const PROJECTS = [
   ],
   "stats": [
    [
-    "1.01 vs 0.65",
+    "0.92 vs 0.59",
     "Sharpe: ensemble vs S&P 500"
    ],
    [
-    "6.5% vs 10.9%",
+    "5.4% vs 9.0%",
     "CAGR"
    ],
    [
@@ -488,7 +490,7 @@ const PROJECTS = [
   "story": {
    "problem": "Is the ensemble better than the benchmark when the test is fair?",
    "method": "Meta-weights calibrated only before 2022, then identical dates, costs and rebalance rules for every strategy over 1,028 test days.",
-   "result": "Sharpe 1.01 vs 0.65 and max drawdown -13.38% vs -25.38%, but CAGR 6.49% vs 10.91%: a risk trade-off, not a win.",
+   "result": "Sharpe 0.92 vs 0.59 and max drawdown -13.38% vs -25.38%, but CAGR 5.36% vs 8.99%: a risk trade-off, not a win.",
    "limitation": "Several inputs are indices rather than tradable funds, costs are a flat percentage, and there is a single holdout.",
    "next": "Move to an investable ETF universe and pre-declare sensitivity tests on development data."
   },
@@ -568,7 +570,7 @@ const PROJECTS = [
    "Same held-out period and frozen pre-test weights as stage 4; target, lookback and leverage were fixed in advance.",
    "Exposure is set every 21 observations from the prior 60 daily ensemble returns, so a day's return never sets its own exposure. Gross exposure is capped at 1.5x.",
    "Charged a 5% annual borrowing rate above 1x, the 0.1% cost on exposure changes, and assumed idle cash earns 0%.",
-   "The overlay averaged 1.42x exposure and sat at the 1.5x cap on 63.2% of test days, so it behaved more like constant leverage than a dynamic target."
+   "The overlay averaged 1.45x exposure and sat at the 1.5x cap on 77.5% of test days, so it behaved more like constant leverage than a dynamic target."
   ],
   "tables": [
    {
@@ -583,26 +585,27 @@ const PROJECTS = [
     "rows": [
      [
       "Fixed ensemble",
-      "6.49%",
-      "6.44%",
-      "1.008",
+      "5.36%",
+      "5.88%",
+      "0.919",
       "-13.38%"
      ],
      [
       "Volatility-targeted ensemble",
-      "6.03%",
-      "9.33%",
-      "0.675",
-      "-19.91%"
+      "4.82%",
+      "8.66%",
+      "0.587",
+      "-20.72%"
      ],
      [
       "S&P 500 buy-and-hold",
-      "10.91%",
-      "18.51%",
-      "0.652",
+      "8.99%",
+      "16.88%",
+      "0.594",
       "-25.38%"
      ]
-    ]
+    ],
+    "note": "Corrected December 2026 with the measured annualisation from stage 4. The overlay's volatility estimate and borrowing charge now use the same measured frequency, so its exposures and returns were rebuilt."
    }
   ],
   "images": [
@@ -632,23 +635,23 @@ const PROJECTS = [
   ],
   "stats": [
    [
-    "1.42x",
+    "1.45x",
     "average exposure"
    ],
    [
-    "63.2%",
+    "77.5%",
     "days at the 1.5x cap"
    ],
    [
-    "0.67 vs 1.01",
+    "0.59 vs 0.92",
     "Sharpe: targeted vs fixed"
    ]
   ],
   "story": {
    "problem": "Does a pre-set 10% volatility budget improve the fair ensemble?",
    "method": "Exposure from the prior 60 days, capped at 1.5x, with 5% borrowing and 0.1% turnover costs, all fixed in advance.",
-   "result": "Volatility rose to 9.33% from 6.44%, while CAGR fell to 6.03% from 6.49% and Sharpe to 0.67 from 1.01.",
-   "limitation": "The overlay sat at the 1.5x cap on 63.2% of days, and the holdout has now been used twice.",
+   "result": "Volatility rose to 8.66% from 5.88%, while CAGR fell to 4.82% from 5.36% and Sharpe to 0.59 from 0.92.",
+   "limitation": "The overlay sat at the 1.5x cap on 77.5% of days, and the holdout has now been used twice.",
    "next": "Tune target and lookback on development data only, then test once on a new untouched period."
   },
   "interactive": {
