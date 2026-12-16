@@ -12,7 +12,7 @@ const SITE = {
   ]
 };
 
-const CATEGORIES = ["Portfolio Optimisation", "Covariance Estimation", "Strategy Ensembles", "Backtesting & Validation", "Risk Management", "Derivatives Pricing", "Systems & Engineering"];
+const CATEGORIES = ["Portfolio Optimisation", "Covariance Estimation", "Strategy Ensembles", "Backtesting & Validation", "Risk Management", "Machine Learning in Finance", "Derivatives Pricing", "Systems & Engineering"];
 
 // Text is free to edit. Numbers on the research and pricing pages were generated from the result files in the repo.
 const PROJECTS = [
@@ -1006,7 +1006,253 @@ const PROJECTS = [
     "https://github.com/pragna5236/limit-order-book/blob/main/README.md"
    ]
   ]
- }
+ },
+{
+ "id": "ml-stat-arb",
+ "category": "Machine Learning in Finance",
+ "title": "Machine Learning for Statistical Arbitrage",
+ "summary": "Does an XGBoost filter that predicts which 2-sigma spread deviations will revert improve an Engle-Granger pairs strategy? A leakage-controlled test on SPY/IVV and XLU/VPU, 2016 to 2026. Answer: no, neither predictively nor economically.",
+ "tags": [
+  "Cointegration",
+  "XGBoost",
+  "Pairs trading",
+  "Python"
+ ],
+ "repo": "https://github.com/pragna5236/ml-stat-arb-pairs",
+ "thumb": "assets/research/ml-stat-arb/fig3_cumulative_pnl_test.png",
+ "details": [
+  "Ten years of daily adjusted closes (2,512 aligned days) for SPY/IVV and a secondary pair, XLU/VPU, fixed before any data were downloaded.",
+  "OLS log-price hedge ratio fitted on training data only, Engle-Granger test with MacKinnon critical values, AR(1) half-life and a 60-day rolling z-score.",
+  "Entry when |z| crosses 2 with the fill at the next close, take-profit when |z| halves, a 10-day time stop and 5 bp per leg per side, on fixed capital with no compounding.",
+  "XGBoost on four features behind a sample-size gate set in advance, with hyperparameters chosen by validation Brier score and a 60/20/20 chronological split with purged boundaries. The test period was evaluated once.",
+  "Robustness to costs and entry thresholds, a paired block bootstrap and a same-turnover random-filter placebo. 20 unit tests and an independent verifier (30/30 checks)."
+ ],
+ "stats": [
+  [
+   "p = 0.007",
+   "SPY/IVV cointegration, but a 0.47-day half-life"
+  ],
+  [
+   "0.53",
+   "XGBoost test AUC on XLU/VPU"
+  ],
+  [
+   "+0.5 bp",
+   "gross profit per SPY/IVV trade vs 10 bp cost"
+  ]
+ ],
+ "story": {
+  "problem": "Can a classifier that predicts which spread deviations will revert add predictive or economic value to a conventional cointegration pairs strategy?",
+  "method": "Engle-Granger pairs trading with next-close execution and explicit costs, compared with and without an XGBoost trade filter, under a purged chronological split and a single test evaluation.",
+  "result": "SPY/IVV is cointegrated, but 79% of deviations had already reverted by the fill, so every signal met the label and the classifier was correctly not trained. On XLU/VPU the filter's validation AUC of 0.68 fell to 0.53 on test. It lost less than the baseline (Sharpe -0.87 vs -1.83) only because it traded 5 times instead of 16: random filters with the same turnover did about as well.",
+  "limitation": "Daily closes with no bid-ask data, flat hypothetical costs, one split, very small test samples, and the ML question was tested only on the pair that fails cointegration.",
+  "next": "Intraday data for the fast-reverting pair, walk-forward evaluation, and more pairs that pass cointegration."
+ },
+ "tables": [
+  {
+   "title": "Test period (Nov 2024 to Nov 2026), 5 bp per leg per side",
+   "head": [
+    "Strategy",
+    "Trades",
+    "Net Sharpe (gross)",
+    "Annual return",
+    "Max drawdown"
+   ],
+   "rows": [
+    [
+     "SPY/IVV baseline",
+     "29",
+     "-4.80 (0.62)",
+     "-1.37%",
+     "-2.74%"
+    ],
+    [
+     "XLU/VPU baseline",
+     "16",
+     "-1.83 (0.48)",
+     "-0.67%",
+     "-1.47%"
+    ],
+    [
+     "XLU/VPU with XGBoost filter",
+     "5",
+     "-0.87 (0.47)",
+     "-0.17%",
+     "-0.49%"
+    ]
+   ],
+   "note": "Annual return is on fixed capital. The filter's gross Sharpe equals the baseline's; its smaller loss comes from lower turnover."
+  }
+ ],
+ "images": [
+  {
+   "src": "assets/research/ml-stat-arb/fig1_spread_zscore.png",
+   "caption": "Spread and rolling 60-day z-score for both pairs, with the train, validation and test periods."
+  },
+  {
+   "src": "assets/research/ml-stat-arb/fig3_cumulative_pnl_test.png",
+   "caption": "Cumulative test-period P&L, net and gross of costs. The XGBoost filter (B) runs only on XLU/VPU."
+  }
+ ],
+ "caveat": "A negative result in one setting: it shows no evidence that this filter helps, not that machine learning cannot help pairs trading.",
+ "links": [
+  [
+   "Research report",
+   "https://github.com/pragna5236/ml-stat-arb-pairs/blob/main/research_report.md"
+  ],
+  [
+   "run_experiment.py",
+   "https://github.com/pragna5236/ml-stat-arb-pairs/blob/main/run_experiment.py"
+  ],
+  [
+   "src/ (strategy, backtest, model)",
+   "https://github.com/pragna5236/ml-stat-arb-pairs/tree/main/src"
+  ],
+  [
+   "results/",
+   "https://github.com/pragna5236/ml-stat-arb-pairs/tree/main/results"
+  ],
+  [
+   "README",
+   "https://github.com/pragna5236/ml-stat-arb-pairs/blob/main/README.md"
+  ]
+ ]
+},
+{
+ "id": "uncertainty-aware-ml",
+ "category": "Machine Learning in Finance",
+ "title": "Uncertainty-Aware ML Predictions for ETF Returns",
+ "summary": "Are machine-learning probabilities for 5-day ETF direction (SPY, QQQ, IWM, TLT) calibrated, does abstaining on low-confidence cases help, and does reliability change across volatility regimes? 24 years of data, purged chronological validation and block-bootstrap intervals.",
+ "tags": [
+  "Calibration",
+  "Selective prediction",
+  "XGBoost",
+  "Python"
+ ],
+ "repo": "https://github.com/pragna5236/uncertainty-aware-ml-finance",
+ "thumb": "assets/research/uncertainty/fig1_calibration_curves.png",
+ "details": [
+  "Target: whether each ETF's 5-trading-day total return is positive, with ten price and volume features known at time t. Training 2003 to 2017, validation 2017 to 2022, test March 2022 to November 2026 (4,740 asset-weeks), used once.",
+  "Models: logistic regression, XGBoost and a per-asset historical-frequency baseline, recalibrated with Platt scaling and isotonic regression fitted on validation rows only.",
+  "Selective prediction with confidence thresholds set on validation for 75%, 50% and 25% coverage, then frozen for the test.",
+  "Volatility regimes from terciles of trailing 21-day realized volatility, with cut-points from training data only, and an illustrative long-or-T-bills decision rule with costs.",
+  "Moving-block bootstrap intervals (20-day blocks, 2,000 resamples), 15 unit tests and 44 independent metric checks."
+ ],
+ "stats": [
+  [
+   "0.2480",
+   "test Brier, frequency baseline (logistic 0.2490)"
+  ],
+  [
+   "0.033 to 0.055",
+   "logistic ECE after Platt recalibration"
+  ],
+  [
+   "59% to 54%",
+   "share of up weeks, validation to test"
+  ]
+ ],
+ "story": {
+  "problem": "Are ML probabilities for weekly ETF returns reliable enough to act on, and when should a model abstain?",
+  "method": "Compare calibrated and uncalibrated models against a constant historical-frequency baseline on a frozen test period, with bootstrap confidence intervals for every difference.",
+  "result": "Neither model beat the baseline on Brier score. Recalibration made test calibration worse, because Platt scaling learned the validation period's 59% up-week rate and the test rate was 54%. Abstention raised accuracy only by keeping assets that rise more often, and reliability did not change measurably across volatility regimes.",
+  "limitation": "Overlapping 5-day labels leave about 237 independent weeks per asset, there is one test period with no walk-forward refitting, and the same validation set was used for selection, calibration and thresholds. The XGBoost decision result changes across platforms (see the report).",
+  "next": "Walk-forward refitting with rolling recalibration windows, and calibration methods that adapt to shifts in the base rate."
+ },
+ "tables": [
+  {
+   "title": "Test-period prediction metrics",
+   "head": [
+    "Model",
+    "Version",
+    "Accuracy",
+    "Brier",
+    "Log loss",
+    "ECE"
+   ],
+   "rows": [
+    [
+     "frequency",
+     "raw",
+     "0.538",
+     "0.2480",
+     "0.6892",
+     "0.031"
+    ],
+    [
+     "logistic",
+     "raw",
+     "0.536",
+     "0.2490",
+     "0.6911",
+     "0.033"
+    ],
+    [
+     "logistic",
+     "Platt",
+     "0.538",
+     "0.2511",
+     "0.6956",
+     "0.055"
+    ],
+    [
+     "xgboost",
+     "raw",
+     "0.540",
+     "0.2492",
+     "0.6917",
+     "0.036"
+    ],
+    [
+     "xgboost",
+     "Platt",
+     "0.538",
+     "0.2514",
+     "0.6960",
+     "0.052"
+    ]
+   ],
+   "note": "95% bootstrap intervals for raw-model Brier minus frequency Brier include zero for both models."
+  }
+ ],
+ "images": [
+  {
+   "src": "assets/research/uncertainty/fig1_calibration_curves.png",
+   "caption": "Reliability diagrams and predicted-probability distributions on the test period."
+  },
+  {
+   "src": "assets/research/uncertainty/fig2_risk_coverage.png",
+   "caption": "Risk-coverage curves: error of retained predictions as coverage falls."
+  },
+  {
+   "src": "assets/research/uncertainty/fig4_decision_strategy.png",
+   "caption": "Illustrative long-or-T-bills rule (not a trading strategy)."
+  }
+ ],
+ "caveat": "A negative result: the models show no out-of-sample skill over a constant baseline in this setting.",
+ "links": [
+  [
+   "Research report",
+   "https://github.com/pragna5236/uncertainty-aware-ml-finance/blob/main/research_report.md"
+  ],
+  [
+   "run_experiment.py",
+   "https://github.com/pragna5236/uncertainty-aware-ml-finance/blob/main/run_experiment.py"
+  ],
+  [
+   "src/ (models, calibration, uncertainty)",
+   "https://github.com/pragna5236/uncertainty-aware-ml-finance/tree/main/src"
+  ],
+  [
+   "results/",
+   "https://github.com/pragna5236/uncertainty-aware-ml-finance/tree/main/results"
+  ],
+  [
+   "README",
+   "https://github.com/pragna5236/uncertainty-aware-ml-finance/blob/main/README.md"
+  ]
+ ]
+}
 ];
 
 // Live market widgets (TradingView). Change symbols freely: "Label", "EXCHANGE:TICKER".

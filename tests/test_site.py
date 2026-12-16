@@ -10,7 +10,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 DATA = (ROOT / "data.js").read_text(encoding="utf-8")
 LINK = re.compile(r"https://github\.com/([\w-]+)/([\w.-]+)")
-REPOS = {"mfe-portfolio-research", "option-pricing-engine", "limit-order-book"}
+REPOS = {"mfe-portfolio-research", "option-pricing-engine", "limit-order-book", "ml-stat-arb-pairs", "uncertainty-aware-ml-finance"}
 
 
 def json_const(name):
